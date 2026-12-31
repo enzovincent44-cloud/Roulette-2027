@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La roulette de minuit</title>
+<meta name="claude:search" content="Jeu de soirée du Nouvel An entre potes : on fait tourner une roulette et elle tire une question ou un défi. Quatre thèmes, sans répétition. Quiz roulette, action ou vérité, tu préfères.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#17144a;--card:#fff8e7;--ink:#17144a;--txt:#fff8e7;--gold:#ffc83d;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Bricolage Grotesque',system-ui,sans-serif;text-align:center}
+main{max-width:460px;margin:auto;padding:20px 16px 32px}
+h1{font-size:2rem;margin:0 0 16px;font-weight:800}
+.w{position:relative;width:min(78vw,320px);margin:auto}
+.w:before{content:"";position:absolute;top:-4px;left:calc(50% - 14px);border:14px solid transparent;border-top:26px solid var(--card);z-index:1}
+#wheel{width:100%;aspect-ratio:1;border-radius:50%;border:8px solid var(--gold);background:conic-gradient(#e8356d 0 60deg,#2176d9 0 120deg,#e56b1f 0 180deg,#6b4de6 0 240deg,#2176d9 0 300deg,#1f9e89 0);position:relative;transition:transform 3s cubic-bezier(.15,.7,.1,1)}
+#wheel span{position:absolute;width:30%;font-weight:800;font-size:.85rem;color:#fff}
+button{font:800 1.1rem 'Bricolage Grotesque',system-ui,sans-serif;border:0;border-radius:99px;padding:14px 28px;margin:16px 4px 0;background:var(--gold);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.5}
+#card{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;margin-top:20px;min-height:140px;display:flex;flex-direction:column;justify-content:center}
+#q{font-size:1.35rem;font-weight:800;margin:6px 0 0}
+small{opacity:.75}
+#score{margin:20px 0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;margin-top:8px;border-radius:14px;background:#2a2670;text-align:left;font-weight:800}
+.row b{margin-left:auto;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.row.top{background:var(--gold);color:var(--ink)}
+.row.now{outline:3px solid var(--card)}
+#yes{background:#4fe0a0}#no{background:#ff8095}
+body{background:radial-gradient(circle at 50% 0,#3b2f8f,var(--bg) 60%) fixed var(--bg)}
+h1{font-size:2.4rem;line-height:1;margin-bottom:6px}
+#cd{margin:0 0 22px;font-size:1.2rem;color:var(--gold);font-variant-numeric:tabular-nums}
+#wheel{box-shadow:0 0 0 6px #2a2670,0 0 50px #ffc83d66}
+.w:after{content:"2027";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-weight:800;border:4px solid var(--gold)}
+#go{display:block;width:100%;font-size:1.4rem;padding:18px;box-shadow:0 6px 0 #b9861a}
+#go:active{transform:translateY(4px);box-shadow:0 2px 0 #b9861a}
+#card{border-top:12px solid var(--gold);min-height:180px}
+#card.pop{animation:pop .4s}
+@keyframes pop{from{transform:scale(.85)}60%{transform:scale(1.04)}}
+#yes,#no{width:calc(50% - 10px)}
+@media(prefers-reduced-motion:reduce){#card.pop{animation:none}}
+#wheel span{transition:transform 3s cubic-bezier(.15,.7,.1,1);text-align:center}
+#held .row{flex-wrap:wrap}
+#held .row span{width:100%}
+@media(prefers-reduced-motion:reduce){#wheel span{transition:none}}
+#draw{position:fixed;inset:0;z-index:20;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 30%,#1d3fae,#050a2e 70%)}
+#draw h2{font-size:2rem;margin:0 0 20px}
+#ball{width:170px;height:170px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;padding:12px;overflow-wrap:anywhere;font-weight:800;font-size:1.6rem;color:var(--ink);background:radial-gradient(circle at 32% 28%,#fff,#b9c6e8 55%,#6b7bb5);box-shadow:0 0 60px #7fa8ff}
+#ball.shake{animation:shake .25s linear infinite}
+#ball.open{animation:pop .5s;background:var(--gold);box-shadow:0 0 90px var(--gold)}
+@keyframes shake{25%{transform:translateX(-9px) rotate(-12deg)}75%{transform:translateX(9px) rotate(12deg)}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:auto}
+.cols div{border:2px solid #7fa8ff;border-radius:14px;padding:10px;min-height:120px;overflow-wrap:anywhere}
+.cols p{margin:8px 0;padding:8px;border-radius:8px;background:#ffffff22;font-weight:800;animation:pop .4s}
+@media(prefers-reduced-motion:reduce){#ball.shake,#ball.open,.cols p{animation:none}}
+.row.t0,.cols div:first-child,#ball.open.t0{background:#1565e8;color:#fff}
+.row.t1,.cols div:last-child,#ball.open.t1{background:#d92638;color:#fff}
+#ball.open.t0{box-shadow:0 0 90px #3d8bff}
+#ball.open.t1{box-shadow:0 0 90px #ff4d5e}
+.cols div{border-color:#fff}
+#glow{position:absolute;inset:0;border-radius:50%;animation:glow .7s ease-in-out infinite alternate}
+#glow[hidden]{display:none}
+#bonus{text-shadow:0 0 8px #000,0 0 14px #fff}
+@keyframes glow{from{opacity:0}to{opacity:.75}}
+@media(prefers-reduced-motion:reduce){#glow{animation:none;opacity:.35}}
+.switch{display:inline-block;padding:10px 20px;border-radius:99px;background:#2a2670;font-weight:800;cursor:pointer}
+.round{font-size:1.5rem;font-weight:800;color:var(--gold);margin:14px 0 8px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.team{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:18px;border:3px solid transparent;overflow-wrap:anywhere}
+.team.t0{background:linear-gradient(160deg,#2b86ff,#0b3a9e)}
+.team.t1{background:linear-gradient(160deg,#ff4d5e,#96101f)}
+.team.now{border-color:var(--gold);box-shadow:0 0 22px var(--gold)}
+.team h3{margin:0;font-size:1.05rem}
+.chip{width:100%;padding:5px;border-radius:99px;background:#ffffff2b;font-weight:800}
+.team b{font-size:2.2rem;line-height:1;margin-top:6px}
+.r{background:none;color:var(--txt);text-decoration:underline;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){#wheel{transition:none}}
+button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button,button:focus,button:focus-visible,button:active{outline:none!important;-webkit-tap-highlight-color:rgba(0,0,0,0)!important}
+</style></head><body><main>
+<h1>La roulette de minuit</h1>
+<p id="cd"></p>
+<input id="names" placeholder="Prénoms séparés par des virgules" aria-label="Prénoms des joueurs" style="width:100%;padding:12px;border-radius:12px;border:0;font:inherit;margin-bottom:8px">
+<label class="switch"><input type="checkbox" id="team"> ⚔️ Mode équipes</label><div id="teams"></div>
+<p id="who" style="font-size:1.3rem;font-weight:800;color:var(--gold);min-height:1.6em;margin:4px 0 12px"></p>
+<div class="w"><div id="wheel"><div id="glow"></div><span id="bonus" hidden>⭐ BONUS</span>
+<span style="left:51%;top:18%">Qui pourrait</span>
+<span style="left:19%;top:18%">Vérité</span>
+<span style="left:51%;top:74%">Tu préfères</span>
+<span style="left:19%;top:74%">Défi</span>
+<span style="left:3%;top:46%">Culture G</span>
+<span style="left:67%;top:46%">Culture G</span>
+</div></div>
+<button id="go">Faire tourner</button>
+<button id="trap" hidden>Question piège d’équipe ±5</button>
+<div id="card"><small id="t">À toi de jouer</small><p id="q">Celui qui a le téléphone lance la roulette.</p></div>
+<button id="see" hidden>Voir la réponse</button><br>
+<button id="yes">Réussi</button><button id="no">Pas fait −1</button>
+<div id="vote"></div>
+<div id="held"></div>
+<div id="score"></div>
+<small id="n"></small><br>
+<button class="r" id="reset">Recommencer à zéro</button>
+</main>
+<script>
+function TN(i){return i?"Équipe Rouge":"Équipe Bleue"}
+const T=["Qui est le plus susceptible de…","Vérité","Tu préfères…","Défi","Culture générale","Culture générale"];
+const Q=[
+`envoyer un message à son ex à 00h01|s’endormir avant minuit|finir au poste pour une connerie|devenir millionnaire sans qu’on comprenne comment|se marier en premier|disparaître de la soirée sans prévenir|avoir un enfant en premier|pleurer devant un film d’animation|se faire larguer par SMS|partir vivre à l’étranger sur un coup de tête|se battre avec un pigeon|oublier l’anniversaire de sa mère|devenir influenceur|claquer sa paie en trois jours|survivre à une apocalypse zombie|mourir en premier dans un film d’horreur|mentir sur son CV|se perdre avec le GPS allumé|arriver en retard à son propre mariage|finir chauve en premier|rager sur un jeu vidéo et casser sa manette|se faire arnaquer en ligne|devenir prof|adopter un animal complètement absurde|parler à une inconnue ce soir|vomir avant 2h|devenir maire de son bled|tomber amoureux en vacances|se vanter d’un exploit inventé|rester célibataire jusqu’à 40 ans|se mettre torse nu sans raison|commander un kebab à 5h|perdre ses clés cette nuit|finir dans une télé-réalité|abandonner ses résolutions dès le 2 janvier|devenir le patron de tous les autres|laisser un vu à tout le groupe|se prendre une porte vitrée|appeler sa mère bourré|gagner à un jeu télé|se faire recaler à l’entrée d’une boîte|acheter une voiture inutilement chère|dormir dans la baignoire|se lancer dans la muscu et lâcher en deux semaines|finir ami avec le videur|rire à un enterrement|croire à une théorie du complot|rater son train de peu|casser un truc ce soir|organiser le prochain Nouvel An|se faire voler sa nourriture par une mouette|répondre « toi aussi » au serveur qui dit bon appétit|finir coach de foot d’enfants et prendre ça trop au sérieux|acheter une formation bidon|s’embrouiller avec un arbitre amateur|envoyer une capture d’écran à la personne concernée|se lancer en politique|partir faire le tour du monde sans un rond|ramener un chien errant chez ses parents|devenir gourou d’une secte|oublier qu’il a un examen|tomber dans une piscine tout habillé|négocier le prix à la boulangerie|se réveiller dans une autre ville|garder le même téléphone 12 ans|pleurer au mariage d’un pote|faire un malaise à une prise de sang|monter une boîte qui coule en un mois|dire « dernier verre » cinq fois|devenir le tonton gênant|!trahir le groupe pour 100 000 €|!couvrir un pote qui a vraiment merdé, quitte à tout prendre sur lui|!sortir avec l’ex d’un pote|!couper les ponts avec nous dans 5 ans|!mentir à toute sa famille pendant un an|!dire la vérité même quand ça détruit l’ambiance|!choisir sa copine avant les potes|!prêter 1 000 € sans jamais les réclamer|!balancer quelqu’un pour sauver sa peau|!réussir et oublier d’où il vient|!cacher un gros problème pour n’inquiéter personne|!être là à 4h du matin si tu l’appelles|!mentir sur son nombre de conquêtes|!avoir le plus de dossiers compromettants dans son téléphone|!paniquer le plus devant une fille qui lui plaît|!laisser tomber un pote pour un plan avec une fille|!ruiner une amitié pour une histoire d’argent|!craquer le premier sous la pression|!cacher une double vie|!être incapable de garder un secret plus d’une heure|!finir seul par excès de fierté|!prendre la pire décision en situation d’urgence|!changer complètement de personnalité pour une copine|!regretter ses choix à 40 ans|finir par habiter chez ses parents à 35 ans|se tatouer un truc qu’il regrettera|partir en week-end sans prévenir personne|se disputer avec un GPS|devenir insupportable avec de l’argent|payer la tournée sans réfléchir|faire un marathon sans s’entraîner|s’endormir au cinéma|devenir le plus musclé du groupe|!abandonner un projet juste avant de réussir|se faire virer d’un groupe WhatsApp|pleurer devant un match|se prendre pour un coach après une séance|acheter un truc vu dans une pub à 3h|oublier où il a garé sa voiture|finir candidat dans une émission de cuisine|parler tout seul dans la rue|se faire des films après un simple like|mettre 1h à répondre « ok »|manger un truc périmé sans regarder|devenir millionnaire puis tout perdre|déménager à l’autre bout du monde|!être le premier à pardonner|!ne jamais admettre qu’il a tort|!tout plaquer du jour au lendemain|!se sacrifier pour le groupe|poster une story à 4h et la supprimer au réveil|liker une photo de 2018 en stalkant|mettre une story juste pour qu’une personne précise la voie|regarder qui a vu sa story toutes les cinq minutes|avoir un compte secret pour stalker|poster une photo de groupe où lui seul est beau|supprimer un post parce qu’il n’a pas assez de likes|filmer tout le concert et ne jamais revoir la vidéo|poster « nouvelle année, nouveau moi » à 00h02|se ridiculiser pour faire le buzz sur TikTok|retoucher sa photo jusqu’à être méconnaissable|envoyer un DM à une célébrité en espérant une réponse|!mettre un pote en story au pire moment sans demander|!inventer une vie de rêve sur Insta|!poster un message passif-agressif qui vise quelqu’un ici|!retirer un pote de ses amis proches sans rien dire|!montrer une conversation privée pour avoir raison|!vendre sa dignité pour 100 000 abonnés`,
+`Ton plus gros râteau ?|Un mensonge qu’on a tous gobé ?|Ta dernière grosse honte ?|La dernière recherche que tu voudrais pas montrer ?|Avec qui ici tu partirais pas en vacances ?|La chose la plus bête que t’as faite pour une fille ?|T’as déjà fait semblant d’être malade pour nous éviter ?|Ton surnom le plus gênant ?|La dernière fois que t’as pleuré ?|Ta plus grosse peur ridicule ?|Le pire cadeau que t’as offert ?|T’as déjà envoyé un message à la mauvaise personne ?|Ton talent le plus inutile ?|La musique honteuse que tu écoutes seul ?|Le premier avis que t’as eu sur le mec à ta gauche ?|Un truc que tu fais jamais laver assez souvent ?|La pire excuse que t’as sortie au boulot ou en cours ?|Ton pire date ?|T’as déjà stalké une ex ? Jusqu’où ?|Le pote d’ici que t’appellerais en cas de galère, et le dernier ?|La somme la plus débile que t’as claquée ?|Un truc que t’as cassé sans l’avouer ?|Ta pire coupe de cheveux ?|Le film que tu prétends avoir vu ?|Ta pire note et sur quoi ?|Ton crush le plus improbable ?|Un défaut que tu reconnais enfin ?|La fois où t’as eu le plus peur ?|T’as déjà pris le crédit du travail d’un autre ?|La dernière fois que t’as menti, c’était quoi ?|Ton pire souvenir de soirée ?|Ce que tu envies à un mec du groupe ?|Le truc de gosse que tu fais encore ?|Ta dernière dispute idiote ?|Le message le plus gênant de tes brouillons ?|Ta meilleure décision de 2026 ?|Ta pire décision de 2026 ?|Le moment de 2026 dont t’es le plus fier ?|Ce que tu regrettes de pas avoir fait cette année ?|Qui t’a le plus surpris en 2026 ?|Ton objectif secret pour 2027 ?|Une promesse que t’as pas tenue ?|La rumeur la plus folle entendue sur toi ?|T’as déjà ghosté quelqu’un ? Pourquoi ?|Ton heure de screen time, sans tricher ?|Le truc le plus illégal mais nul que t’as fait ?|Ta pire phrase de drague ?|Une fois où un pote t’a sauvé la mise ?|Le métier que tu ferais si t’osais ?|Ce que tu nous diras jamais… donne juste un indice ?|La chose que tes parents ignorent encore ?|Ton achat le plus regretté ?|La dernière fois que t’as été jaloux ?|Un pote d’ici que t’as mal jugé au début ?|Ton pire moment avec les parents d’une fille ?|Le truc que tu fais quand t’es sûr d’être seul ?|T’as déjà ri d’une blague sans la comprendre ? Raconte.|Ta plus grosse galère de transport ?|Le compliment qui t’a le plus marqué ?|Une habitude que tu veux lâcher en 2027 ?|Ta réaction la plus abusée pour un jeu ?|Le mensonge que tu sors le plus souvent ?|T’as déjà oublié le prénom de quelqu’un en plein date ?|Ce qui t’énerve chez le mec à ta droite ?|Le truc dont t’es secrètement fier ?|La pire chose que t’as mangée par politesse ?|Ta plus longue période sans lessive ?|L’appli que tu devrais supprimer ?|Le rêve que t’as lâché ?|Ce que tu veux qu’on retienne de toi cette année ?|!Classe les potes présents du plus fiable au moins fiable.|!Quel pote ici a le plus changé, et pas en bien ?|!Un truc que t’as jamais osé reprocher à quelqu’un ici ?|!La fois où t’as vraiment déçu un proche ?|!De quoi t’as le plus peur pour ton avenir ?|!T’as déjà été un mauvais pote ? Raconte.|!Qu’est-ce que t’envies vraiment au mec à ta gauche ?|!La dernière chose pour laquelle t’aurais dû t’excuser ?|!Qui ici t’appellerais jamais pour un conseil, et pourquoi ?|!Le plus gros secret que t’as gardé pour un autre (sans le révéler) ?|!Ce que les gens comprennent mal chez toi ?|!Si tu pouvais refaire une chose dans ta vie ?|!Ton moment le plus gênant au lit ou presque ? (version courte)|!Ton « body count » : tu dis le vrai ou tu prends le −1 ?|!La chose la plus osée que t’as faite avec quelqu’un ?|!La dernière fois que t’as eu vraiment tort sans l’admettre ?|!Ta plus grosse insécurité ?|!Ce que t’as jamais pardonné ?|!La personne que t’as le plus blessée ?|!Ce qui te fait honte dans ton comportement cette année ?|!Si le groupe éclatait, ce serait à cause de qui ?|!Qu’est-ce que tu jalouses sans jamais le dire ?|!Ton plus grand échec, et ta part de responsabilité ?|Ta plus grosse flemme de l’année ?|Le dernier truc que t’as fait pour impressionner quelqu’un ?|Ton souvenir préféré avec le groupe ?|La chose que tu fais mieux que tout le monde ici ?|Ton pire achat sur Internet ?|Une fois où t’as fait semblant de comprendre ?|Le pote d’ici avec qui tu ferais un business ?|!Ce que tu changerais chez toi en premier ?|!La dernière fois que t’as été vraiment seul ?|!Le conseil que t’aurais dû écouter ?|Le dernier truc qui t’a fait rire tout seul ?|Ton excuse préférée pour annuler un plan ?|Ce que tu fais en premier le matin ?|La chaîne ou le compte que t’assumes pas suivre ?|Ton pire plat raté ?|La fois où t’as été le plus de mauvaise foi ?|Le pote qui a les pires idées ?|Un truc que t’as promis de faire depuis des mois ?|Ta plus grosse honte en sport ?|Qui ici survivrait le moins seul ?|!Ce qui te manque le plus de ton enfance ?|!La dernière fois que t’as eu besoin d’aide sans demander ?|!Une chose que tu voudrais dire à quelqu’un ici ?|Ta story la plus gênante, celle que t’as vite supprimée ?|Combien de fois tu vérifies qui a vu ta story ?|T’as déjà posté une story pour une seule personne ? Raconte.|Ton pire like accidentel ?|T’as un compte secret ? Pour quoi faire ?|Combien de photos tu prends avant d’en poster une ?|T’as déjà supprimé un post faute de likes ?|Le compte que tu stalkes le plus ?|T’as déjà fait semblant de ne pas avoir vu un message ?|Le DM le plus gênant que t’as envoyé ?|Ta pire photo de profil, et t’en étais fier ?|T’as déjà embelli ta vie en story ? Comment ?|!Montre ta dernière story archivée et explique-la (ou −1).|!Quel pote ici poste les stories les plus pénibles ?|!T’as déjà masqué ta story à quelqu’un présent ? Pourquoi ?|!T’as déjà été jaloux en voyant la story d’un pote ?|!Ton temps d’écran d’aujourd’hui : montre-le.|!T’as déjà envoyé une capture d’une story pour te moquer ?|!La publication que tu regrettes le plus ?|!Qui ici tu as déjà mis en sourdine ?`,
+`ta mère lit tes messages ou tes potes voient ton historique|plus jamais de foot ou plus jamais de jeux vidéo|riche et seul ou fauché avec les potes|un vocal gênant à ton boss ou à ton ex|être chauve ou avoir un monosourcil|perdre ton téléphone ou ton portefeuille|toujours arriver 1h en avance ou 1h en retard|puer des pieds ou de la bouche|voler ou être invisible|ne plus manger de kebab ou de pizza|vivre sans musique ou sans séries|avoir 200 000 € maintenant ou 3 000 € par mois à vie|connaître la date de ta mort ou la cause|parler toutes les langues ou parler aux animaux|être le plus drôle ou le plus beau|dormir 3h par nuit sans fatigue ou avoir un an de vacances|revivre 2026 ou sauter à 2030|être célèbre pour un truc honteux ou totalement inconnu|une douche froide à vie ou internet lent à vie|toujours dire la vérité ou ne plus jamais parler de toi|affronter un canard géant ou 100 petits chevaux|vivre à la montagne ou à la mer|plus de café ou plus d’alcool|être pro dans un sport nul ou remplaçant dans ton préféré|rater ton train ou ton avion|manger épicé à pleurer ou totalement fade|une ex qui revient ou un prof qui te rappelle|perdre tes photos ou tes contacts|transpirer énormément ou rougir pour rien|un pote qui balance tout ou qui ment tout le temps|être bloqué un jour dans un ascenseur avec ton boss ou ton ex|porter des claquettes-chaussettes ou un costume tous les jours|avoir un cuisinier ou un chauffeur|lire les pensées des autres ou qu’ils lisent les tiennes 1 min|ne plus jamais avoir de Wi-Fi ou de voiture|rester 20 ans ou avoir 40 ans avec 2 millions|chanter au lieu de parler ou danser au lieu de marcher|passer une nuit en forêt ou dans un hôpital abandonné|être capitaine d’un navire ou pilote d’avion|gagner la Ligue des champions ou un Oscar|un an sans réseaux ou un an sans sorties|avoir toujours faim ou toujours sommeil|vivre dans le passé ou dans le futur|qu’on t’oublie ou qu’on se moque de toi|sentir la friture ou le poisson toute la journée|une mémoire parfaite ou oublier toutes tes hontes|être le seul à rire ou le seul à pas comprendre|te raser le crâne ce soir ou les sourcils demain|avoir un singe ou un perroquet qui répète tout|refaire le collège ou travailler jusqu’à 75 ans|une jambe qui gratte à vie ou un hoquet par jour|avoir le permis à vie sans points ou les transports gratuits|gagner tous tes paris ou tous tes matchs|un pote millionnaire radin ou fauché généreux|savoir cuisiner comme un chef ou réparer n’importe quoi|parler à toi de 10 ans ou à toi de 50 ans|être toujours mal coiffé ou mal habillé|perdre le goût ou l’odorat|vivre sans frigo ou sans machine à laver|un week-end à Las Vegas ou un mois en Thaïlande|être arbitre ou gardien sans gants|ne plus jamais mentir ou ne plus jamais t’excuser|revoir ton historique avec tes parents ou avec ton boss|avoir des mains géantes ou des pieds minuscules|finir la soirée à 22h ou à midi le lendemain|avoir trois gosses demain ou aucun jamais|être le plus fort ou le plus rapide|oublier ton prénom un jour ou ton code de carte à vie|dormir par terre un mois ou sans oreiller un an|une télécommande pour mettre pause ou pour revenir en arrière|!ton meilleur pote sort avec ton ex en secret ou il te le demande et tu dois dire oui|!dire à un pote que sa copine le trompe sans preuve ou te taire et qu’il l’apprenne|!perdre tous tes potes et gagner 5 millions ou rester fauché avec eux|!le métier de tes rêves à 10 000 km ou un job nul près de tes proches|!que ta famille sache tout de toi ou ne plus rien savoir d’eux|!sauver ton meilleur pote ou cinq inconnus|!être trahi sans jamais le savoir ou trahir et devoir l’avouer|!10 ans de plus à vivre seul ou 10 ans de moins bien entouré|!effacer ton pire souvenir ou revivre ton meilleur|!mentir pour sauver un pote au tribunal ou dire la vérité et le perdre|!être aimé sans être respecté ou respecté sans être aimé|!ne plus voir tes potes pendant 3 ans ou ne plus voir ta copine pendant 1 an|!une nuit de rêve avec ton crush qu’il oublie ensuite ou un simple bisou qu’il n’oublie jamais|!que tes potes lisent tes sextos ou que tes parents les lisent|!plus jamais de sexe pendant un an ou plus jamais de téléphone pendant un an|!savoir ce que chacun dit dans ton dos ou ne jamais le savoir|!sauver ton avenir en trahissant un pote ou le sacrifier pour lui|!être riche et détesté ou pauvre et admiré|!perdre 5 ans de souvenirs ou ne plus pouvoir t’en créer pendant 1 an|!pardonner une trahison ou couper définitivement|!un job que tu hais à 10 000 € ou un job que tu aimes au SMIC|!que ton ex devienne célèbre ou le mec qui t’a remplacé|ne plus jamais manger chaud ou ne plus jamais boire froid|être toujours en avance sur la mode ou toujours à la ramasse|un an sans foot ou un an sans musique|habiter au-dessus d’une boîte ou à côté d’une ferme|avoir le pouvoir d’un anime ou la vie d’un joueur pro|rater le but de la finale ou marquer contre ton camp|!savoir qui te ment ou qui t’aime vraiment|!tout recommencer à 10 ans avec ta mémoire ou toucher 1 million|!être oublié de tes potes ou oublier tes potes|!renoncer à ton rêve ou le réaliser sans personne pour le voir|toujours avoir chaud ou toujours avoir froid|un kebab offert à vie ou le ciné gratuit à vie|jouer avec Messi ou avec Ronaldo|être Luffy ou être Naruto|perdre tes sauvegardes ou tes conversations|ne plus jamais dormir en voiture ou ne plus jamais faire la grasse mat|être chef mais détesté ou employé adoré|vivre sans Internet ou sans tes potes le week-end|gagner la Coupe du monde remplaçant ou être star d’une équipe qui perd|!savoir la fin de ta vie ou tous les secrets de tes proches|!rater ta vocation ou rater l’amour de ta vie|!sauver un pote qui t’a trahi ou un inconnu exemplaire|poster 10 stories par jour ou plus jamais en poster|que ton crush voie ton historique TikTok ou ta galerie|liker par accident une photo de 2017 ou envoyer un vocal au mauvais groupe|perdre Instagram ou TikTok à vie|zéro like à vie ou zéro notification à vie|que tous tes brouillons soient publiés ou toutes tes recherches|un an sans Snap ou un an sans YouTube|que ta mère commente tous tes posts ou que ton boss voie toutes tes stories|être viral pour une chute ou rester invisible|changer ta photo de profil tous les jours ou garder la pire 5 ans|!poster maintenant ta pire photo ou montrer ton dernier DM|!laisser un pote gérer ton Insta 24h ou ton WhatsApp 1h|!que ton ex voie toutes tes stories tristes ou que tes potes voient tous tes DM|!1 million d’abonnés qui se moquent de toi ou 10 vrais amis et aucun réseau|!montrer ta liste d’amis proches ou tes comptes bloqués|!supprimer tous tes réseaux ou toutes tes photos`,
+`Imite un pote, les autres devinent|Parle avec un accent jusqu’à ton prochain tour|Fais 15 pompes (activité physique)|Laisse le groupe choisir ta photo de profil pendant 10 min|Fais un discours de président pour 2027|Raconte une blague : si personne rit, gage|Danse 30 secondes sans musique|Fais un compliment sincère à chacun|Gainage : tiens la planche (sur les avant-bras) 40 secondes (activité physique)|Vends un objet de la pièce comme au télé-achat|Montre la dernière photo de ta galerie (tu peux refuser : gage)|Fais deviner un film en mimant|Rappe 4 lignes sur le mec à ta droite|Garde ton sérieux pendant qu’on essaie de te faire rire|Cite 10 clubs de foot en 10 secondes|Marche comme un mannequin|Commente en direct ce que fait un pote, façon match|Fais ta meilleure imitation d’animal|Donne 5 capitales en 10 secondes|Tiens en équilibre sur un pied les yeux fermés 20 secondes (activité physique)|Invente un slogan pour le groupe|Parle en rimes jusqu’au prochain tour|Fais la météo de 2027|Laisse un pote te recoiffer|Récite l’alphabet à l’envers depuis M|Joue la demande en mariage à une chaise|Ne dis plus « oui » ni « non » pendant 2 tours|Fais un bras de fer avec le mec à ta gauche|Imite une pub connue|Raconte ta journée en 20 mots pile|Fais 20 squats en comptant en anglais (activité physique)|Appelle-toi « Chef » par tous pendant 2 tours|Mime ton métier ou tes études|Fais une déclaration d’amitié très dramatique|Dis un virelangue trois fois sans te planter|Fais le serveur pour le groupe jusqu’au prochain tour|Reste muet jusqu’à ton prochain tour|Prends la pose d’une statue 30 secondes|Présente chaque pote comme un joueur au stade|Fais une prédiction absurde pour chacun|Trouve 5 prénoms en Z en 15 secondes|Fais un tour de magie, même nul|Imite un youtubeur qui ouvre un colis|Chuchote jusqu’au prochain tour|Fais un « avant/après » de toi en 2026|Chante le refrain que le groupe choisit|Fais 10 burpees (squat, pompe, saut) (activité physique)|Explique les règles du hors-jeu avec des objets|Parle comme un commentaire de documentaire animalier sur un pote|Laisse le groupe t’inventer un surnom pour la soirée|Fais une pub de 20 secondes pour tes chaussettes|Mime une rupture dramatique|Compte à rebours de 30 en retirant 3, sans erreur|Jure fidélité au groupe, main sur le cœur|Imite la façon de rire de chacun|Fais la chaise (dos au mur, cuisses à l’horizontale, sans siège) 30 secondes (activité physique)|Improvise une interview d’après-match|Fais deviner un pote en trois gestes|Porte un vêtement à l’envers jusqu’à minuit|Donne 6 marques de voitures en 8 secondes|Fais un toast en l’honneur du plus nul en retard|Parle à la troisième personne pendant 2 tours|Dessine le mec en face en 20 secondes|Fais le robot jusqu’à ton prochain tour|!Gainage : tiens la planche (sur les avant-bras) 90 secondes (activité physique)|!Fais 30 pompes sans pause longue (activité physique)|!Improvise un discours émouvant d’une minute sur une fourchette|!Cite 15 pays d’Afrique en 30 secondes|!Laisse le groupe choisir un emoji à envoyer à un pote absent|!Garde ton sérieux 1 minute pendant que tous essaient de te faire rire|!Rappe 8 lignes sur ton année 2026|!Compte de 100 à 0 de 7 en 7, deux erreurs max|!Imite chaque pote, le groupe doit tous les reconnaître|!Fais la chaise (dos au mur, cuisses à l’horizontale, sans siège) 1 minute (activité physique)|!Parle 1 minute sans dire « euh » ni t’arrêter|!Fais 40 squats sans pause (activité physique)|!Envoie un message gentil à un proche, là, maintenant|!Cite 20 joueurs de foot en 30 secondes|!Cite 10 animes en 20 secondes|!Fais ta meilleure technique de drague sur une chaise|!Gainage de côté (sur un avant-bras) : 45 secondes de chaque côté (activité physique)|!Dis l’alphabet à l’envers en entier|!Improvise un plaidoyer pour défendre la pizza ananas pendant 1 minute|!Retiens et répète une liste de 10 mots donnée par le groupe|!Ne rigole pas pendant 2 tours entiers|Imite un prof ou un formateur|Fais une interview de toi en star de foot|Mime un anime, les autres devinent|Refais une célébration de but connue|Vends ton voisin comme une voiture d’occasion|Cite 8 capitales d’Europe en 15 secondes|!Tiens les bras tendus à l’horizontale 1 minute (activité physique)|!Invente une histoire de 1 minute avec 3 mots du groupe|!Fais 20 pompes en comptant en espagnol (activité physique)|Fais une danse de victoire|Imite un entraîneur à la mi-temps|Raconte un conte en version wesh|Mime un métier choisi par le groupe|Cite 10 pays d’Asie en 20 secondes|Fais 25 jumping jacks (sauts bras et jambes écartés) (activité physique)|Fais une déclaration d’amour à une bouteille d’eau|Parle comme un robot SNCF|Fais deviner une chanson en la fredonnant|!Cite 10 marques de vêtements en 15 secondes|!Fais la chaise (dos au mur, cuisses à l’horizontale, sans siège) en récitant les mois à l’envers (activité physique)|!Fais rire quelqu’un en 30 secondes|Poste une story avec un selfie grimace, visible 10 min|Poste en story « Je suis le meilleur, merci de confirmer »|Recrée ta pire photo de profil|Tourne un faux TikTok de 15 secondes|Présente la soirée comme un influenceur en story privée|Lis tes 3 derniers emojis et invente l’histoire|Poste en amis proches une photo de ta chaussette avec une légende poétique|Fais une pub sponsorisée pour le verre devant toi|Prends un selfie de groupe façon pochette d’album|!Poste en story une danse de 10 secondes, gardée jusqu’à minuit|!Laisse le groupe écrire la légende de ta prochaine story (correcte)|!Poste un sondage « Suis-je beau ? Oui / Très oui »|!Mets en story une déclaration d’amitié au mec à ta gauche (avec son accord)|!Laisse un pote choisir une photo de ta galerie à poster, tu as un veto|!Fais un live imaginaire d’une minute et réponds aux faux commentaires|!Change ta bio par une phrase du groupe jusqu’à demain`,
+`Capitale de l’Australie ?~Canberra|Capitale du Canada ?~Ottawa|Capitale du Brésil ?~Brasília|Capitale de la Turquie ?~Ankara|Plus grand océan ?~Le Pacifique|Plus grand pays du monde ?~La Russie|Plus petit État du monde ?~Le Vatican|Plus haut sommet du monde ?~L’Everest|Année de la prise de la Bastille ?~1789|Année de la chute du mur de Berlin ?~1989|Premier homme sur la Lune ?~Neil Armstrong|Qui a peint La Joconde ?~Léonard de Vinci|Qui a écrit Les Misérables ?~Victor Hugo|Symbole chimique de l’or ?~Au|Symbole chimique du fer ?~Fe|Combien d’os chez un adulte ?~206|Planète la plus proche du Soleil ?~Mercure|Plus grosse planète du système solaire ?~Jupiter|Combien de joueurs par équipe au volley sur le terrain ?~6|Pays vainqueur du Mondial 2018 ?~La France|Pays vainqueur du Mondial 2022 ?~L’Argentine|Combien de cases sur un échiquier ?~64|Monnaie du Japon ?~Le yen|Animal terrestre le plus rapide ?~Le guépard|Plus grand mammifère ?~La baleine bleue|Racine carrée de 144 ?~12|Combien de côtés a un hexagone ?~6|Ville des JO d’été 2024 ?~Paris|Fleuve qui traverse Nantes ?~La Loire|Que veut dire HTTP ?~HyperText Transfer Protocol|Langue la plus parlée comme langue maternelle ?~Le mandarin|Qui a formulé la relativité ?~Einstein|Combien de minutes dans une journée ?~1440|Gaz le plus présent dans l’air ?~L’azote|Pays de la tour de Pise ?~L’Italie|Combien de dents chez un adulte, sagesses comprises ?~32|Au basket, combien vaut un lancer franc ?~1 point|Année du début de la Première Guerre mondiale ?~1914|Désert chaud le plus grand ?~Le Sahara|Organe qui filtre le sang pour faire l’urine ?~Le rein|!Capitale de la Mongolie ?~Oulan-Bator|!Capitale du Kazakhstan ?~Astana|!Capitale de la Birmanie ?~Naypyidaw|!Année de la bataille de Marignan ?~1515|!Année de la chute de Constantinople ?~1453|!Symbole chimique du tungstène ?~W|!Combien font 17 × 23 ?~391|!Nombre premier juste après 89 ?~97|!Qui a écrit Le Procès ?~Franz Kafka|!Qui a peint La Nuit étoilée ?~Van Gogh|!Plus grosse lune de Saturne ?~Titan|!Port par défaut de HTTPS ?~443|!Année des traités de Westphalie ?~1648|Année du sacre de Napoléon ?~1804|Année de la bataille de Waterloo ?~1815|Année de la fin de la Seconde Guerre mondiale ?~1945|Quel roi est surnommé le Roi-Soleil ?~Louis XIV|Année de l’arrivée de Christophe Colomb en Amérique ?~1492|Année du droit de vote des femmes en France ?~1944|Année de l’abolition de la peine de mort en France ?~1981|Premier président de la Ve République ?~Charles de Gaulle|!Année de l’édit de Nantes ?~1598|!En quelle année Jules César est-il assassiné ?~44 av. J.-C.|!Capitale de la Nouvelle-Zélande ?~Wellington|!Capitale du Nigeria ?~Abuja|Capitale du Maroc ?~Rabat|!Chute de l’Empire romain d’Occident ?~476|!Année de la révolution russe ?~1917|Année de l’indépendance des États-Unis ?~1776|!Qui a peint La Persistance de la mémoire ?~Dalí|!Symbole chimique du potassium ?~K|Combien de chromosomes chez l’humain ?~46|!Vitesse de la lumière, en km/s, environ ?~300 000|!Plus long fleuve d’Europe ?~La Volga|Qui a écrit L’Étranger ?~Albert Camus|!Combien font 13 au carré ?~169|Capitale de l’Argentine ?~Buenos Aires|Capitale de la Grèce ?~Athènes|Combien de continents compte-t-on généralement en France ?~5 habités, 6 avec l’Antarctique|Quel pays a offert la statue de la Liberté ?~La France|!Capitale de la Suède ?~Stockholm|!Année du naufrage du Titanic ?~1912|!Symbole chimique du plomb ?~Pb|!Qui a écrit Germinal ?~Émile Zola|!Combien font 15 % de 240 ?~36|Capitale du Portugal ?~Lisbonne|Capitale de la Norvège ?~Oslo|Capitale de l’Égypte ?~Le Caire|Capitale de la Pologne ?~Varsovie|Capitale de l’Irlande ?~Dublin|Capitale de Cuba ?~La Havane|!Capitale du Pérou ?~Lima|!Capitale de la Colombie ?~Bogota|!Capitale du Kenya ?~Nairobi|Formule chimique de l’eau ?~H2O|Quelle est la planète rouge ?~Mars|Combien de planètes dans le système solaire ?~8|Combien font 7 × 8 ?~56|Combien font 12 × 12 ?~144|Année de l’armistice de la Première Guerre mondiale ?~1918|Année de l’appel du 18 juin ?~1940|Année des pièces et billets en euros ?~2002|!Dans quelle ville Jeanne d’Arc a-t-elle été brûlée ?~Rouen|Quelle appli a un fantôme pour logo ?~Snapchat|Comment s’appelait X avant ?~Twitter|Quelle entreprise possède Instagram ?~Meta|Quelle entreprise possède TikTok ?~ByteDance|Année de la création de Facebook ?~2004|Année du lancement d’Instagram ?~2010|!Année de l’arrivée des stories sur Instagram ?~2016|!Quelle appli a popularisé les stories en premier ?~Snapchat|!Titre de la première vidéo YouTube ?~Me at the zoo|!Année du rachat de WhatsApp par Facebook ?~2014|!Limite de caractères d’un tweet à l’origine ?~140|!Quelle entreprise a racheté LinkedIn en 2016 ?~Microsoft`,
+`Ballon d’Or 2022 ?~Benzema|Distance d’un marathon ?~42,195 km|Surface de Roland-Garros ?~Terre battue|Combien d’anneaux sur le drapeau olympique ?~5|Club le plus titré en Ligue des champions ?~Le Real Madrid|Sport de Teddy Riner ?~Le judo|Combien de points vaut un essai au rugby ?~5|Vainqueur du Mondial 1998 ?~La France|Couleur du maillot de leader du Tour de France ?~Jaune|Numéro mythique de Michael Jordan ?~23|Qui a réalisé Titanic ?~James Cameron|Qui a réalisé Inception ?~Christopher Nolan|Qui joue Iron Man chez Marvel ?~Robert Downey Jr.|Les deux acteurs principaux d’Intouchables ?~Omar Sy et François Cluzet|École de Harry Potter ?~Poudlard|Qui est le père de Luke Skywalker ?~Dark Vador|Qui a réalisé Pulp Fiction ?~Quentin Tarantino|Série avec Walter White ?~Breaking Bad|Ville de Batman ?~Gotham City|Pays du film Parasite ?~La Corée du Sud|Qui a réalisé Jurassic Park ?~Steven Spielberg|Ville des JO d’été 2028 ?~Los Angeles|!Record du monde du 100 m d’Usain Bolt ?~9,58 s|!Vainqueur du premier Mondial en 1930 ?~L’Uruguay|!Hauteur d’un panier de basket ?~3,05 m|!Premier long métrage de Pixar ?~Toy Story|!Qui joue Vito Corleone âgé dans Le Parrain ?~Marlon Brando|!Palme d’or 1994 ?~Pulp Fiction|Vainqueur du Mondial 2026 ?~L’Espagne|Vainqueur de l’Euro 2016 ?~Le Portugal|Vainqueur de l’Euro 2024 ?~L’Espagne|Stade du FC Nantes ?~La Beaujoire|Surnom des joueurs du FC Nantes ?~Les Canaris|Stade du PSG ?~Le Parc des Princes|Pays du club de l’Ajax ?~Les Pays-Bas|Combien de joueurs d’une équipe de foot sur le terrain ?~11|Dans quel club Zidane a-t-il fini sa carrière ?~Le Real Madrid|!Combien de Ballons d’Or pour Messi ?~8|!Vainqueur de la Ligue des champions 2004 ?~Porto|!Quel Français a mis un triplé en finale de Mondial ?~Mbappé, en 2022|Héros de One Piece ?~Luffy|Village de Naruto ?~Konoha|Nom du démon renard dans Naruto ?~Kurama|Premier fils de Goku ?~Gohan|Qui utilise le Death Note au début de l’histoire ?~Light Yagami|Héros de L’Attaque des Titans ?~Eren|Héros de Demon Slayer ?~Tanjiro|Héros de One Punch Man ?~Saitama|Sport dans Blue Lock ?~Le foot|Combien de sabres pour Zoro au combat ?~3|Héros de Jujutsu Kaisen ?~Yuji Itadori|!Les deux frères de Fullmetal Alchemist ?~Edward et Alphonse|!Qui a réalisé Le Voyage de Chihiro ?~Hayao Miyazaki|Planète du film Avatar ?~Pandora|Héros de Matrix ?~Neo|Cow-boy de Toy Story ?~Woody|Rôle de Vin Diesel dans Fast and Furious ?~Dominic Toretto|Acteur principal de Rocky ?~Sylvester Stallone|!Acteur du Joker dans le film de 2019 ?~Joaquin Phoenix|Frère de Mario ?~Luigi|Numéro d’urgence européen ?~112|!Seul club français vainqueur de la Ligue des champions avant 2025 ?~L’OM, en 1993|!Premier club professionnel de Mbappé ?~Monaco|Joueurs par équipe au handball, gardien compris ?~7|Combien de tournois du Grand Chelem au tennis ?~4|!Nom du père de Gon ?~Ging|Sensei de l’équipe 7 dans Naruto ?~Kakashi|!Frère de Luffy mort à Marineford ?~Ace|!Nom du sabre d’Ichigo dans Bleach ?~Zangetsu|Acteur principal de Forrest Gump ?~Tom Hanks|Qui a réalisé Interstellar ?~Christopher Nolan|!Année de sortie du premier Star Wars ?~1977|Couleur du maillot de l’Argentine ?~Bleu ciel et blanc|Durée d’une mi-temps au foot ?~45 minutes|Studio de Mon voisin Totoro ?~Ghibli|Le chapeau de Luffy est en quoi ?~En paille|De quelle couleur est Sonic ?~Bleu|!Acteur de Jack Sparrow ?~Johnny Depp|!Qui a réalisé Gladiator ?~Ridley Scott|!Pays organisateur du Mondial 2022 ?~Le Qatar|!Maître de Goku surnommé Tortue Géniale en VF ?~Muten Roshi|Stade de l’OM ?~Le Vélodrome|Nom du match Real Madrid contre Barça ?~Le Clásico|Pays d’Erling Haaland ?~La Norvège|Le sumo vient de quel pays ?~Le Japon|Club formateur de Cristiano Ronaldo ?~Le Sporting Portugal|!Qui reçoit le coup de tête de Zidane en 2006 ?~Materazzi|Peuple de Vegeta ?~Les Saiyans|Plat préféré de Naruto ?~Les ramen|Sœur de Tanjiro ?~Nezuko|Cuisinier de l’équipage de Luffy ?~Sanji|Meilleur ami de Gon ?~Kirua|Héros de Solo Leveling ?~Sung Jinwoo|Détective qui traque Kira ?~L|Film avec Hakuna Matata ?~Le Roi Lion|Meilleur ami de Shrek ?~L’Âne|Acteur de John Wick ?~Keanu Reeves|Acteur de Wolverine ?~Hugh Jackman|!Film qui a valu son Oscar à DiCaprio ?~The Revenant`
+].map(s=>s.split("|"));
+const $=i=>document.getElementById(i),K="roulette2027";
+let used=[],rot=0;
+try{used=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+const left=c=>Q[c].map((_,i)=>i).filter(i=>!used.includes(c+"-"+i));
+const count=()=>$("n").textContent=Q.reduce((a,q,c)=>a+left(c).length,0)+" cartes restantes";
+$("go").onclick=()=>{
+const open=[...Q.keys()].filter(c=>left(c).length);
+if(!open.length){$("q").textContent="Tout est passé. Recommencez à zéro.";return}
+const c=open[Math.random()*open.length|0];
+layout();
+hit=!$("bonus").hidden&&Math.random()<1/7;
+rot+=1440+((360-((hit?6:[0,5,2,3,4,1][c])+.5)*360/($("bonus").hidden?6:7))-rot%360+360)%360;
+$("wheel").style.transform=`rotate(${rot}deg)`;
+document.querySelectorAll("#wheel span").forEach(e=>e.style.transform=`rotate(${-rot}deg)`);
+$("go").disabled=true;$("t").textContent="Ça tourne";$("q").textContent="…";
+setTimeout(()=>{
+if(teams.length){turns[side]++;board()}
+if(hit){$("go").disabled=false;trapQ();return}
+const l=left(c),i=l[Math.random()*l.length|0];
+used.push(c+"-"+i);
+try{localStorage.setItem(K,JSON.stringify(used))}catch(e){}
+$("t").textContent=T[c];
+let s=Q[c][i];
+$("card").style.borderTopColor=["#e8356d","#1f9e89","#e56b1f","#6b4de6","#2176d9","#2176d9"][c];
+$("card").classList.remove("pop");void $("card").offsetWidth;$("card").classList.add("pop");
+hard=s[0]=="!";if(hard){s=s.slice(1);$("t").textContent=T[c]+" (difficile)"}
+$("q").textContent=c==0||c==2?"… "+s+" ?":s.split("~")[0];
+cat=c;ans=s.split("~")[1]||"";$("see").hidden=c<4;ready=true;$("yes").textContent=c==3?"Il accepte le défi":"Réussi +"+(hard||c>=4?2:1);showVote();
+$("go").disabled=false;count()},3100)};
+let armed=false;
+$("reset").onclick=e=>{
+if(!armed){armed=true;e.target.textContent="Appuie encore pour confirmer";return}
+armed=false;used=[];try{localStorage.removeItem(K)}catch(x){}
+e.target.textContent="Recommencer à zéro";count()};
+count();
+var P={},hit=false;var turns=[0,0];var cat=0,hard=false,ans="",ready=false;
+let cur="",bag=[],teams=[],side=0,S={};
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const players=()=>$("names").value.split(",").map(s=>s.trim()).filter(Boolean);
+function setup(){
+const p=mix(players());bag=[];S={};cur="";turns=[0,0];P={};
+teams=$("team").checked&&p.length>1?[p.filter((_,i)=>i%2==0),p.filter((_,i)=>i%2)]:[];
+board();
+$("who").textContent="";$("held").replaceChildren();$("vote").replaceChildren();$("trap").hidden=true;layout();render()}
+function bonusNext(){return teams.length>0&&players().length>0&&(turns[1-side]+1)%3==0&&TRAPS.some((_,i)=>!used.includes("p-"+i))}
+function board(){
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e};
+$("teams").replaceChildren();
+if(!teams.length)return;
+const grid=el("div","vs","");
+teams.forEach((t,i)=>{
+const c=el("div","team t"+i+(turns[i]&&side==i?" now":""),"");
+c.append(el("h3","",TN(i)),...t.map(n=>el("span","chip",n+" : "+(P[n]||0)+" pt")),el("b","",turns[i]),el("small","",turns[i]>1?"tours joués":"tour joué"));
+grid.append(c)});
+$("teams").append(el("p","round","Manche "+Math.max(1,...turns)),grid)}
+function layout(){
+const n=bonusNext()?7:6,seg=360/n;
+const col=["#e8356d","#2176d9","#e56b1f","#6b4de6","#2176d9","#1f9e89","#e8a200"];
+$("wheel").style.background="conic-gradient("+col.slice(0,n).map((c,i)=>c+" "+i*seg+"deg "+(i+1)*seg+"deg").join(",")+")";
+const put=(e,p)=>{const a=(p+.5)*seg*Math.PI/180;e.style.left=35+32*Math.sin(a)+"%";e.style.top=46-32*Math.cos(a)+"%"};
+document.querySelectorAll("#wheel span:not(#bonus)").forEach((e,i)=>put(e,[0,5,2,3,4,1][i]));
+put($("bonus"),6);
+$("bonus").hidden=$("glow").hidden=n==6;
+$("glow").style.background="conic-gradient(transparent 0 "+6*seg+"deg,#fff6b0 0)"}
+const bags=[[],[]];
+$("go").addEventListener("click",()=>{
+ready=false;$("see").hidden=true;$("vote").replaceChildren();
+const p=players();if(!p.length)return;
+if(teams.length){side=1-side;let b=bags[side].filter(n=>teams[side].includes(n));if(!b.length)b=mix([...teams[side]]);cur=b.pop();bags[side]=b;
+$("who").textContent=TN(side)+" : à "+cur}
+else{if(!bag.length){bag=mix([...p]);if(bag.length>1&&bag[bag.length-1]==cur)bag.unshift(bag.pop())}cur=bag.pop();$("who").textContent="Au tour de "+cur}});
+function mark(ok){
+if(!cur||!ready)return;ready=false;
+const k=teams.length?TN(side):cur;
+if(ok&&cat==3){hold(k,cur,hard?2:1,$("q").textContent);render();return}
+P[cur]=(P[cur]||0)+(ok?(hard||cat>=4?2:1):-1);
+S[k]=(S[k]||0)+(ok?(hard||cat>=4?2:1):-1);
+render()}
+function hold(k,name,pts,text){
+const d=document.createElement("div"),a=document.createElement("span");
+d.className="row";a.textContent=name+" : "+text;d.append(a);
+[["Accorder +"+pts,pts,"#4fe0a0"],["Il a craqué −3",-3,"#ff8095"]].forEach(([label,n,col])=>{
+const b=document.createElement("button");b.textContent=label;
+b.style.cssText="margin:0;padding:8px 14px;font-size:.95rem;background:"+col;
+b.onclick=()=>{P[name]=(P[name]||0)+n;S[k]=(S[k]||0)+n;d.remove();render()};
+d.append(b)});
+$("held").append(d)}
+function render(){
+board();
+const keys=teams.length?teams.map((_,i)=>TN(i)):players();
+const me=teams.length?TN(side):cur;
+const l=keys.map(n=>[n,S[n]||0]).sort((a,b)=>b[1]-a[1]);
+$("score").replaceChildren(...l.map(([n,v],i)=>{
+const d=document.createElement("div");
+d.className="row"+(v==l[0][1]&&v>0?" top":"")+(cur&&n==me?" now":"");
+const a=document.createElement("span"),b=document.createElement("b");
+if(teams.length)d.classList.add(n==TN(0)?"t0":"t1");
+a.textContent=(i+1)+". "+n;b.textContent=v;d.append(a,b);return d}));
+const goal=teams.length?50:20,best=l.length?l[0][1]:0,h=document.createElement("p");
+h.style.cssText="font-size:1.4rem;font-weight:800;color:var(--gold);margin:8px 0";
+h.textContent=best>=goal?"🏆 "+l.filter(x=>x[1]==best).map(x=>x[0]).join(" et ")+" : victoire !":"Premier à "+goal+" points";
+$("score").prepend(h)}
+$("yes").onclick=()=>mark(true);
+$("no").onclick=()=>mark(false);
+$("see").onclick=()=>{$("q").textContent=ans;$("see").hidden=true};
+$("reset").addEventListener("click",()=>{if(!armed)setup()});
+try{$("names").value=localStorage.getItem(K+"n")||""}catch(e){}
+setup();
+$("team").onchange=()=>{setup();if(teams.length)draw()};
+$("names").onchange=e=>{try{localStorage.setItem(K+"n",e.target.value)}catch(x){}setup();if(teams.length)draw()};
+function showVote(){
+const p=players(),v=cat==0&&p.length>1;
+$("yes").hidden=$("no").hidden=v;
+$("vote").replaceChildren();
+if(!v)return;
+const votes={},info=document.createElement("p");let n=0;
+info.style.cssText="font-size:1.3rem;font-weight:800;color:var(--gold)";
+const ask=(pre)=>info.textContent=(pre||"")+p[n]+", à toi de voter ("+(n+1)+"/"+p.length+"). Qui est-ce ?";
+const show=()=>{ask();$("vote").replaceChildren(info,...p.map(name=>{
+const b=document.createElement("button");b.textContent=name;
+b.onclick=()=>{
+b.blur();
+if(!ready)return;
+votes[name]=(votes[name]||0)+1;
+if(++n<p.length){
+info.textContent="Vote enregistré. Passe le téléphone à "+p[n]+".";
+const next=document.createElement("button");next.textContent="Je suis "+p[n]+", je vote";
+next.onclick=show;$("vote").replaceChildren(info,next);return}
+const max=Math.max(...Object.values(votes)),w=Object.keys(votes).filter(x=>votes[x]==max);
+ready=false;
+const pts=w.length>1?1:hard?2:1;
+w.forEach(x=>{const t=teams.findIndex(t=>t.includes(x)),k=t<0?x:TN(t);P[x]=(P[x]||0)+pts;S[k]=(S[k]||0)+pts});
+render();
+$("vote").replaceChildren(info);info.textContent=(w.length>1?"Égalité : ":"")+w.join(", ")+" : +"+pts+(w.length>1?" chacun":"")};
+return b}))};
+show()}
+const TRAPS="Combien d’animaux de chaque espèce Moïse a-t-il mis dans l’arche ?~Aucun, c’est Noé|Combien de mois ont 28 jours ?~Les 12|Tu doubles le 2e dans une course. Tu es combientième ?~2e|Un avion s’écrase sur une frontière. Où enterre-t-on les survivants ?~On n’enterre pas des survivants|Le père de Marie a 5 filles : Lala, Lélé, Lili, Lolo et ?~Marie|Une batte et une balle coûtent 1,10 €. La batte coûte 1 € de plus. Prix de la balle ?~5 centimes|Divise 30 par un demi et ajoute 10.~70|Combien de temps a duré la guerre de Cent Ans ?~116 ans|De quelle couleur est la boîte noire d’un avion ?~Orange|De quel pays vient le chapeau panama ?~L’Équateur|Combien de fois peut-on soustraire 5 de 25 ?~Une fois, après on soustrait de 20|Capitale de la Suisse ?~Berne|Un coq pond un œuf sur un toit. De quel côté tombe-t-il ?~Un coq ne pond pas|Quel est le plus lourd : 1 kg de plumes ou 1 kg de plomb ?~Pareil|Un train électrique roule vers le nord. Où va la fumée ?~Pas de fumée|Combien de fois le chiffre 9 apparaît-il de 1 à 100 ?~20|Si 3 chats attrapent 3 souris en 3 minutes, combien de chats pour 100 souris en 100 minutes ?~3|Qu’est-ce qui a des dents mais ne mord pas ?~Un peigne|Plus tu en enlèves, plus il est grand. Quoi ?~Un trou|Combien de cases blanches sur un échiquier ?~32|Un nénuphar double chaque jour et couvre l’étang en 48 jours. Quand en couvre-t-il la moitié ?~Au 47e jour|Qu’est-ce qui est à toi mais que les autres utilisent le plus ?~Ton prénom|Tu as 3 pommes et tu en prends 2. Combien en as-tu ?~2".split("|");
+function trapQ(){
+if(cur)bags[side].push(cur);
+const l=TRAPS.map((_,i)=>i).filter(i=>!used.includes("p-"+i));
+const i=l[Math.random()*l.length|0],[q,a]=TRAPS[i].split("~"),k=TN(side);
+used.push("p-"+i);
+$("card").style.borderTopColor="var(--gold)";
+$("card").classList.remove("pop");void $("card").offsetWidth;$("card").classList.add("pop");
+try{localStorage.setItem(K,JSON.stringify(used))}catch(e){}
+ready=false;cur="";ans=a;
+$("t").textContent="BONUS piège pour "+k+" : toute l’équipe peut répondre";
+$("q").textContent=q;$("who").textContent=k;
+$("see").hidden=false;$("yes").hidden=$("no").hidden=true;
+$("vote").replaceChildren(...[["Bonne réponse +5",5],["Raté −5",-5]].map(([label,v])=>{
+const b=document.createElement("button");b.textContent=label;
+b.onclick=()=>{S[k]=(S[k]||0)+v;$("vote").replaceChildren();render();if(v>0)who5(teams[side],v)};return b}))};
+function who5(team,v){
+const info=document.createElement("p");
+info.style.cssText="font-size:1.2rem;font-weight:800;color:var(--gold)";
+info.textContent="Qui a trouvé ? Il prend les "+v+" points en individuel";
+$("vote").replaceChildren(info,...[...team,"Toute l’équipe"].map((n,i)=>{
+const b=document.createElement("button");b.textContent=n;
+b.onclick=()=>{if(i<team.length)P[n]=(P[n]||0)+v;$("vote").replaceChildren();render()};return b}))}
+function draw(){
+const o=document.createElement("div");o.id="draw";
+o.innerHTML='<h2>⭐ Le grand tirage ⭐</h2><div id="ball">?</div><div class="cols"><div><b>Équipe Bleue</b></div><div><b>Équipe Rouge</b></div></div><button>Passer</button>';
+document.body.append(o);
+const ball=o.querySelector("#ball"),cols=o.querySelectorAll(".cols div"),btn=o.querySelector("button");
+const order=[];teams[0].forEach((n,i)=>{order.push([n,0]);if(teams[1][i])order.push([teams[1][i],1])});
+const put=([n,t])=>{const p=document.createElement("p");p.textContent=n;cols[t].append(p)};
+let i=0,timer;
+function step(){
+if(i>=order.length){ball.textContent="🏆";btn.textContent="Que le match commence";return}
+ball.className="shake";ball.textContent="?";
+timer=setTimeout(()=>{ball.className="open t"+order[i][1];ball.textContent=order[i][0];
+timer=setTimeout(()=>{put(order[i++]);step()},1300)},1500)}
+btn.onclick=()=>{
+if(i<order.length){clearTimeout(timer);order.slice(i).forEach(put);i=order.length;ball.className="";step()}else o.remove()};
+step()}
+function tick(){
+const d=Math.floor((new Date(2027,0,1)-new Date())/1000);
+const p=n=>String(n).padStart(2,"0");
+$("cd").textContent=d>0?"Minuit dans "+p(d/3600|0)+":"+p(d/60%60|0)+":"+p(d%60):"Bonne année 2027 !"}
+tick();setInterval(tick,1000);
+</script><style>
+.tools button{font-size:.9rem;padding:10px 14px;background:#2a2670;color:var(--txt)}
+#end{position:fixed;inset:0;z-index:30;overflow:auto;padding:calc(30px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 20%,#4a2f9f,#0a0730 75%)}
+#end h2{font-size:2rem;margin:0 0 6px;color:var(--gold)}
+#end .say{font-size:1.25rem;font-weight:800;min-height:1.6em}
+#end .podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;max-width:420px;min-height:220px;margin:12px auto}
+#end .step{flex:1;min-width:0;overflow-wrap:anywhere;visibility:hidden}
+#end .step.on{visibility:visible;animation:rise .7s cubic-bezier(.2,1.5,.4,1)}
+#end .step strong{display:block;font-size:1.2rem;margin-bottom:6px}
+#end .block{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px 14px 0 0;color:var(--ink);font-weight:800}
+#end .block span{font-size:2.4rem}
+#end .r0{height:160px;background:var(--gold);box-shadow:0 0 40px var(--gold)}
+#end .r1{height:115px;background:#d5dcea}
+#end .r2{height:85px;background:#e79a5b}
+#end .row{max-width:420px;margin:8px auto}
+#end .big{font-size:2.3rem;font-weight:800;color:var(--gold);animation:pop .8s;overflow-wrap:anywhere}
+#end .shame{max-width:420px;margin:16px auto}
+#end .skip{background:none;color:var(--txt);text-decoration:underline;font-size:.9rem}
+.conf{position:fixed;top:-20px;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes rise{from{transform:translateY(80px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#end .step.on,#end .big{animation:none}}
+</style>
+<script>
+(()=>{
+const copy=x=>JSON.parse(JSON.stringify(x));
+const SK=K+"s";
+let hist=[],done=false,mute=false,ac;
+const h0=hold;
+hold=(k,name,pts,text)=>{h0(k,name,pts,text);$("held").lastChild.dataset.h=JSON.stringify([k,name,pts,text])};
+const held=()=>[...$("held").children].map(d=>d.dataset.h);
+const putHeld=l=>{$("held").replaceChildren();l.forEach(h=>hold(...JSON.parse(h)))};
+const save=()=>{if($("go").disabled)return;try{localStorage.setItem(SK,JSON.stringify({S,P,turns,side,cur,teams,bag,bags,used,done,held:held(),who:$("who").textContent,team:$("team").checked}))}catch(e){}};
+
+const bar=document.createElement("div");bar.className="tools";
+const mk=(txt,fn)=>{const b=document.createElement("button");b.textContent=txt;b.onclick=()=>fn(b);bar.append(b);return b};
+const settings=show=>{$("names").hidden=!show;document.querySelector(".switch").hidden=!show};
+mk("↩️ Annuler",()=>{
+const h=hist.pop();if(!h)return;
+S=h.S;P=h.P;done=h.done;putHeld(h.held);ready=h.ready;
+$("vote").replaceChildren(...h.vote);if(cat==0&&ready)showVote();
+render();save()});
+mk("🔊 Son",b=>{mute=!mute;b.textContent=mute?"🔇 Muet":"🔊 Son"});
+mk("⚙️ Réglages",()=>settings($("names").hidden));
+mk("🏆 Final",()=>ceremony());
+let sure=false;
+mk("🔄 Nouvelle partie",b=>{
+if(!sure){sure=true;b.textContent="Confirmer ?";setTimeout(()=>{sure=false;b.textContent="🔄 Nouvelle partie"},3000);return}
+sure=false;b.textContent="🔄 Nouvelle partie";
+hist=[];done=false;ready=false;side=0;bag=[];setup();settings(true);$("q").textContent="Nouvelle partie, à toi de jouer.";$("t").textContent="";$("see").hidden=true;save()});
+$("cd").after(bar);
+
+function beep(freq,at,len){
+if(mute)return;
+try{ac=ac||new AudioContext();ac.resume();
+const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+o.type="triangle";o.frequency.value=freq;
+g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch(e){}}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>beep(f,i*.14,.35));
+
+function ceremony(){
+if($("end"))return;
+const all=players().map(n=>[n,(teams.length?P[n]:S[n])||0]).sort((a,b)=>b[1]-a[1]);
+if(!all.length)return;
+const sc=teams.length?[0,1].map(i=>[TN(i),S[TN(i)]||0]).sort((a,b)=>b[1]-a[1]):all;
+const best=sc[0][1],win=sc.filter(x=>x[1]==best).map(x=>x[0]);
+const rank=v=>all.filter(x=>x[1]>v).length;
+const el=(tag,cls,txt,to)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;if(to)to.append(e);return e};
+const o=el("div","","",document.body);o.id="end";
+el("h2","","La cérémonie de minuit",o);
+const say=el("p","say","Mesdames et messieurs…",o);
+const pod=el("div","podium","",o),after=el("div","","",o);
+const top=all.slice(0,3),slot=top.map(()=>null);
+[1,0,2].filter(i=>top[i]).forEach(i=>{const c=el("div","step","",pod);el("strong","",top[i][0],c);const b=el("div","block r"+Math.min(rank(top[i][1]),2),"",c);el("span","",["🥇","🥈","🥉"][rank(top[i][1])]||"🏅",b);el("small","",top[i][1]+" pts",b);slot[i]=c});
+const timers=[];let at=600,steps=[];
+const plan=(f,wait)=>{steps.push(f);timers.push(setTimeout(()=>{steps.shift()();o.scrollTo({top:o.scrollHeight,behavior:"smooth"})},at+=wait))};
+const roll=()=>{for(let i=0;i<22;i++)beep(110+i%2*20,i*.07,.06)};
+const names=["La médaille de bronze…","La médaille d’argent…","Et la première place…"];
+for(let i=top.length-1;i>=0;i--){
+plan(()=>{say.textContent=names[2-i];roll()},900);
+plan(()=>{slot[i].classList.add("on");beep(440+(2-i)*220,0,.5)},1800)}
+plan(()=>{
+say.textContent=teams.length?"L’équipe gagnante":win.length>1?"Égalité au sommet !":"Grand gagnant de la soirée";
+el("div","big","🏆 "+win.join(" et ")+" 🏆",after);el("p","",best+" points",after);
+fanfare();confetti(o)},1500);
+plan(()=>{
+if(teams.length)el("p","",sc.map(x=>x[0]+" : "+x[1]).join(" — "),after);
+all.slice(3).forEach((x,i)=>{const r=el("div","row","",after);el("span","",(rank(x[1])+1)+". "+x[0],r);el("b","",x[1],r)});
+const last=all[all.length-1];
+if(all.length>1&&last[1]<all[0][1])el("p","shame","🐢 Lanterne rouge : "+last[0]+". Le groupe lui choisit un dernier défi.",after);
+skip.remove();el("button","","Continuer la soirée",after).onclick=()=>o.remove()},1600);
+const skip=el("button","skip","Passer le suspense",o);
+skip.onclick=()=>{timers.forEach(clearTimeout);steps.splice(0).forEach(f=>f())}}
+
+function confetti(o){
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+for(let i=0;i<90;i++){const c=document.createElement("i");c.className="conf";
+c.style.cssText=`left:${Math.random()*100}%;background:${["#ffc83d","#e8356d","#2b86ff","#4fe0a0","#fff"][i%5]};animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.5}s`;
+o.append(c);setTimeout(()=>c.remove(),7000)}}
+
+document.addEventListener("click",e=>{
+const t=e.target.closest("button");if(!t||t.closest(".tools")||t.closest("#end"))return;
+if(t.id=="go"){
+if((ready&&cur)||$("vote").querySelector("button")){
+e.stopPropagation();t.textContent="Valide la carte d’abord";
+setTimeout(()=>t.textContent="Faire tourner",1500);return}
+hist=[];settings(false);
+for(let i=0,at=0;at<2.9;i++){beep(700,at,.05);at+=.06+i*.008}
+setTimeout(()=>{if(hit)fanfare()},3150);
+setTimeout(save,3250);return}
+if(t.id=="reset"){setTimeout(()=>{if(!armed){hist=[];done=false;settings(true);save()}});return}
+const before={S:copy(S),P:copy(P),held:held(),ready,done,vote:[...$("vote").childNodes]};
+const key=JSON.stringify([S,P,held()]);
+setTimeout(()=>{
+if(JSON.stringify([S,P,held()])!=key)hist.push(before);
+const goal=teams.length?50:20;
+if(!done&&!$("vote").querySelector("button")&&Object.values(S).some(v=>v>=goal)){done=true;ceremony()}
+save()})},true);
+
+[$("team"),$("names")].forEach(e=>e.addEventListener("change",()=>{hist=[];done=false;save()}));
+
+try{
+const s=JSON.parse(localStorage.getItem(SK));
+if(s){
+S=s.S;P=s.P;turns=s.turns;side=s.side;cur=s.cur;teams=s.teams;bag=s.bag;bags[0]=s.bags[0];bags[1]=s.bags[1];used=s.used;done=s.done;
+$("team").checked=s.team;putHeld(s.held);$("who").textContent=s.who;
+layout();render();count();
+if(turns[0]+turns[1]||Object.keys(S).length)settings(false)}
+}catch(e){}
+})();
+</script>
+</body></html>
